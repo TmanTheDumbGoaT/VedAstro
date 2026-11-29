@@ -1,0 +1,35 @@
+name: Build Library (restore-core-calc)
+
+on:
+  push:
+    branches: [restore-core-calc]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Library
+            LibraryTests
+            .github
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            7.0.x
+            8.0.x
+      - name: Build Library
+        run: |
+          dotnet build Library/Library.csproj -nologo -clp:NoSummary 2>&1 | tee build.log || true
+          echo "ERROR COUNT: $(grep -cE 'error CS' build.log || true)"
+          grep -E 'error CS' build.log | sed -E 's#^.*/Library/##; s# \[.*##' | sort -u > errors.txt || true
+          echo "UNIQUE ERRORS: $(wc -l < errors.txt)"
+          head -c 60000 errors.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: |
+            build.log
+            errors.txt
