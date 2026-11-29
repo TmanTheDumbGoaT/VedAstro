@@ -79,7 +79,7 @@ namespace VedAstro.Library
         /// Number from 0 to 360, represent the degrees in the zodiac as viewed from earth
         /// Note: Since Nirayana is corrected, in actuality 0 degrees will start at Taurus not Aries
         /// </summary>
-        public static Angle PlanetNirayanaLongitude(Time time, PlanetName planetName)
+        public static Angle PlanetNirayanaLongitude(PlanetName planetName, Time time)
         {
             //CACHE MECHANISM
             return CacheManager.GetCache(new CacheKey(nameof(PlanetNirayanaLongitude), time, planetName, YearOfCoincidence), _getPlanetNirayanaLongitude);
@@ -93,7 +93,7 @@ namespace VedAstro.Library
 
 
                 //Get sayana longitude on day 
-                Angle longitude = PlanetSayanaLongitude(time, planetName);
+                Angle longitude = PlanetSayanaLongitude(planetName, time);
 
 
                 //3 - Hindu Nirayana Long = Sayana Long — Ayanamsa.
@@ -174,13 +174,13 @@ namespace VedAstro.Library
         /// same sign and not in conjunction but another planet occupying
         /// a trine in respect of the two."
         /// </summary>
-        public static List<PlanetName> PlanetsInConjuction(Time time, PlanetName inputedPlanetName)
+        public static List<PlanetName> PlanetsInConjuction(PlanetName inputedPlanetName, Time time)
         {
             //set 8° degrees as max space around planet where conjunction occurs
             var conjunctionOrbMax = new Angle(8, 0, 0);
 
             //get longitude of inputed planet
-            var inputedPlanet = PlanetNirayanaLongitude(time, inputedPlanetName);
+            var inputedPlanet = PlanetNirayanaLongitude(inputedPlanetName, time);
 
             //get all planet longitudes
             List<PlanetLongitude> allPlanetLongitudeList = AllPlanetLongitude(time);
@@ -220,8 +220,8 @@ namespace VedAstro.Library
         /// </summary>
         public static Angle DistanceBetweenPlanets(PlanetName planet1, PlanetName planet2, Time time)
         {
-            var planet1Longitude = PlanetNirayanaLongitude(time, planet1);
-            var planet2Longitude = PlanetNirayanaLongitude(time, planet2);
+            var planet1Longitude = PlanetNirayanaLongitude(planet1, time);
+            var planet2Longitude = PlanetNirayanaLongitude(planet2, time);
 
             var distanceBetweenPlanets = planetDistance(planet1Longitude.TotalDegrees, planet2Longitude.TotalDegrees);
 
@@ -294,11 +294,11 @@ namespace VedAstro.Library
         /// <summary>
         /// Gets the House number a given planet is in at a time
         /// </summary>
-        public static HouseName HousePlanetIsIn(Time time, PlanetName planetName)
+        public static HouseName HousePlanetIsIn(PlanetName planetName, Time time)
         {
 
             //get the planets longitude
-            var planetLongitude = PlanetNirayanaLongitude(time, planetName);
+            var planetLongitude = PlanetNirayanaLongitude(planetName, time);
 
             //get all houses
             var houseList = AllHouseLongitudes(time);
@@ -449,7 +449,7 @@ namespace VedAstro.Library
             ZodiacSign _getPlanetRasiSign()
             {
                 //get longitude of planet
-                var longitudeOfPlanet = PlanetNirayanaLongitude(time, planetName);
+                var longitudeOfPlanet = PlanetNirayanaLongitude(planetName, time);
 
                 //get sign planet is in
                 var signPlanetIsIn = ZodiacSignAtLongitude(longitudeOfPlanet);
@@ -468,7 +468,7 @@ namespace VedAstro.Library
         public static ZodiacName PlanetNavamsaSign(PlanetName planetName, Time time)
         {
             //get planets longitude
-            var planetLongitude = PlanetNirayanaLongitude(time, planetName);
+            var planetLongitude = PlanetNirayanaLongitude(planetName, time);
 
             //get navamsa sign at longitude
             var navamsaSignOfPlanet = NavamsaSignNameFromLongitude(planetLongitude);
@@ -1033,14 +1033,14 @@ namespace VedAstro.Library
         /// Checks if a planet is same house (not nessarly conjunct) with the lord of a certain house
         /// Example : Is Sun joined with lord of 9th?
         /// </summary>
-        public static bool IsPlanetSameHouseWithHouseLord(Time birthTime, int houseNumber, PlanetName planet)
+        public static bool IsPlanetSameHouseWithHouseLord(int houseNumber, PlanetName planet, Time birthTime)
         {
             //get house of the lord in question
             var houseLord = LordOfHouse((HouseName)houseNumber, birthTime);
-            var houseLordHouse = HousePlanetIsIn(birthTime, houseLord);
+            var houseLordHouse = HousePlanetIsIn(houseLord, birthTime);
 
             //get house of input planet
-            var inputPlanetHouse = HousePlanetIsIn(birthTime, planet);
+            var inputPlanetHouse = HousePlanetIsIn(planet, birthTime);
 
             //check if both are in same house
             if (inputPlanetHouse == houseLordHouse)
@@ -1098,7 +1098,7 @@ namespace VedAstro.Library
         /// Get fixed longitude used in western systems, connects SwissEph Library with VedAstro
         /// NOTE This method connects SwissEph Library with VedAstro Library
         /// </summary>
-        public static Angle PlanetSayanaLongitude(Time time, PlanetName planetName)
+        public static Angle PlanetSayanaLongitude(PlanetName planetName, Time time)
         {
 
             //CACHE MECHANISM
@@ -1148,7 +1148,7 @@ namespace VedAstro.Library
         /// <summary>
         /// Gets Swiss Ephemeris longitude for a planet
         /// </summary>
-        public static Angle PlanetSayanaLatitude(Time time, PlanetName planetName)
+        public static Angle PlanetSayanaLatitude(PlanetName planetName, Time time)
         {
 
             //CACHE MECHANISM
@@ -2447,7 +2447,7 @@ namespace VedAstro.Library
         /// Gets the Gochara House number which is the count from birth Moon sign (janma rasi)
         /// to the sign the planet is at the current time. Gochara == Transits
         /// </summary>
-        public static int GocharaHouse(Time birthTime, Time currentTime, PlanetName planet)
+        public static int GocharaHouse(Time currentTime, PlanetName planet, Time birthTime)
         {
             //get moon sign at birth (janma rasi)
             var janmaSign = Calculate.MoonSignName(birthTime);
@@ -2474,7 +2474,7 @@ namespace VedAstro.Library
             if (vedhanka == 0) { return false; }
 
             //get all the planets transiting (gochara) in this obstruction point/house (vedhanka)
-            var planetList = PlanetsInGocharaHouse(birthTime, currentTime, gocharaHouse);
+            var planetList = PlanetsInGocharaHouse(currentTime, gocharaHouse, birthTime);
 
             //remove the exception planets
             //No Vedha occurs between the Sun and Saturn, and the Moon and Mercury.
@@ -2501,16 +2501,16 @@ namespace VedAstro.Library
         /// Note : Gochara House number is the count from birth Moon sign (janma rasi)
         /// to the sign the planet is at the current time. Gochara == Transits
         /// </summary>
-        public static List<PlanetName> PlanetsInGocharaHouse(Time birthTime, Time currentTime, int gocharaHouse)
+        public static List<PlanetName> PlanetsInGocharaHouse(Time currentTime, int gocharaHouse, Time birthTime)
         {
             //get the gochara house for every planet at current time
-            var gocharaSun = GocharaHouse(birthTime, currentTime, Library.PlanetName.Sun);
-            var gocharaMoon = GocharaHouse(birthTime, currentTime, Library.PlanetName.Moon);
-            var gocharaMars = GocharaHouse(birthTime, currentTime, Library.PlanetName.Mars);
-            var gocharaMercury = GocharaHouse(birthTime, currentTime, Library.PlanetName.Mercury);
-            var gocharaJupiter = GocharaHouse(birthTime, currentTime, Library.PlanetName.Jupiter);
-            var gocharaVenus = GocharaHouse(birthTime, currentTime, Library.PlanetName.Venus);
-            var gocharaSaturn = GocharaHouse(birthTime, currentTime, Library.PlanetName.Saturn);
+            var gocharaSun = GocharaHouse(currentTime, Library.PlanetName.Sun, birthTime);
+            var gocharaMoon = GocharaHouse(currentTime, Library.PlanetName.Moon, birthTime);
+            var gocharaMars = GocharaHouse(currentTime, Library.PlanetName.Mars, birthTime);
+            var gocharaMercury = GocharaHouse(currentTime, Library.PlanetName.Mercury, birthTime);
+            var gocharaJupiter = GocharaHouse(currentTime, Library.PlanetName.Jupiter, birthTime);
+            var gocharaVenus = GocharaHouse(currentTime, Library.PlanetName.Venus, birthTime);
+            var gocharaSaturn = GocharaHouse(currentTime, Library.PlanetName.Saturn, birthTime);
 
             //add every planet name to return list that matches input Gochara house number
             var planetList = new List<PlanetName>();
@@ -2699,10 +2699,10 @@ namespace VedAstro.Library
         /// Checks if a Gochara is occuring for a planet in a given house without any obstructions at a given time
         /// Note : Basically a wrapper method for Gochra event calculations
         /// </summary>
-        public static bool IsGocharaOccurring(Time birthTime, Time time, PlanetName planet, int gocharaHouse)
+        public static bool IsGocharaOccurring(Time time, PlanetName planet, int gocharaHouse, Time birthTime)
         {
             //check if planet is in the specified gochara house
-            var planetGocharaMatch = Calculate.GocharaHouse(birthTime, time, planet) == gocharaHouse;
+            var planetGocharaMatch = Calculate.GocharaHouse(time, planet, birthTime) == gocharaHouse;
 
             //check if there is any planet obstructing this transit prediction via Vedhasthana
             var obstructionNotFound = !Calculate.IsGocharaObstructed(planet, gocharaHouse, birthTime, time);
@@ -2718,10 +2718,10 @@ namespace VedAstro.Library
         /// SunTransit8Bindu
         /// Checks if a given planet's with given number of bindu is transiting now (Gochara)
         /// </summary>
-        public static bool IsPlanetGocharaBindu(Time birthTime, Time nowTime, PlanetName planet, int bindu)
+        public static bool IsPlanetGocharaBindu(Time nowTime, PlanetName planet, int bindu, Time birthTime)
         {
             //house the planet is transiting now
-            var gocharaHouse = Calculate.GocharaHouse(birthTime, nowTime, planet);
+            var gocharaHouse = Calculate.GocharaHouse(nowTime, planet, birthTime);
 
             //check if there is any planet obstructing this transit prediction via Vedhasthana
             var obstructionFound = Calculate.IsGocharaObstructed(planet, gocharaHouse, birthTime, nowTime);
@@ -3711,7 +3711,7 @@ namespace VedAstro.Library
                     if (!IsMoonBenefic(time)) { evilPlanetNameList.Add(Library.PlanetName.Moon); }
 
                     //get all planets in conjunction with mercury
-                    var planetsConjunct = Calculate.PlanetsInConjuction(time, Library.PlanetName.Mercury);
+                    var planetsConjunct = Calculate.PlanetsInConjuction(Library.PlanetName.Mercury, time);
 
                     //mark evil planet not in conjunct at first
                     bool evilPlanetFoundInConjunct = false;
@@ -3738,7 +3738,7 @@ namespace VedAstro.Library
                     if (IsMoonBenefic(time)) { beneficPlanetNameList.Add(Library.PlanetName.Moon); }
 
                     //get all planets in conjunction with mercury
-                    var planetsConjunct = Calculate.PlanetsInConjuction(time, Library.PlanetName.Mercury);
+                    var planetsConjunct = Calculate.PlanetsInConjuction(Library.PlanetName.Mercury, time);
 
                     //mark benefic planet not in conjunct at first
                     bool beneficPlanetFoundInConjunct = false;
@@ -3906,7 +3906,7 @@ namespace VedAstro.Library
         /// <summary>
         /// Gets all planets the transmitting aspect to inputed planet
         /// </summary>
-        public static List<PlanetName> PlanetsAspectingPlanet(Time time, PlanetName receivingAspect)
+        public static List<PlanetName> PlanetsAspectingPlanet(PlanetName receivingAspect, Time time)
         {
             //check if all planets is aspecting inputed planet
             var aspectFound = Library.PlanetName.All9Planets.FindAll(transmitPlanet => IsPlanetAspectedByPlanet(receivingAspect, transmitPlanet, time));
@@ -3979,8 +3979,8 @@ namespace VedAstro.Library
         public static bool IsPlanetConjunctWithPlanet(PlanetName planetA, PlanetName planetB, Time time)
         {
             //get planets in conjunt for A & B
-            var planetAConjunct = Calculate.PlanetsInConjuction(time, planetA);
-            var planetBConjunct = Calculate.PlanetsInConjuction(time, planetB);
+            var planetAConjunct = Calculate.PlanetsInConjuction(planetA, time);
+            var planetBConjunct = Calculate.PlanetsInConjuction(planetB, time);
 
             //check that A conjuncts B and B conjuncts A 
             var conjunctFound = planetAConjunct.Contains(planetB) && planetBConjunct.Contains(planetA);
@@ -4085,7 +4085,7 @@ namespace VedAstro.Library
                 //if planet name is rahu or ketu then replace with house lord's strength
                 if (planetName == Library.PlanetName.Rahu || planetName == Library.PlanetName.Ketu)
                 {
-                    var houseLord = Calculate.LordOfHousePlanetIsIn(time, planetName);
+                    var houseLord = Calculate.LordOfHousePlanetIsIn(planetName, time);
                     planetName = houseLord;
                 }
 
@@ -4131,9 +4131,9 @@ namespace VedAstro.Library
         /// <summary>
         /// Gets the lord of the house the inputed planet is in
         /// </summary>
-        private static PlanetName LordOfHousePlanetIsIn(Time time, PlanetName planetName)
+        private static PlanetName LordOfHousePlanetIsIn(PlanetName planetName, Time time)
         {
-            var currentHouse = Calculate.HousePlanetIsIn(time, planetName);
+            var currentHouse = Calculate.HousePlanetIsIn(planetName, time);
             var houseLord = Calculate.LordOfHouse((HouseName)currentHouse, time);
 
             return houseLord;
@@ -4194,8 +4194,8 @@ namespace VedAstro.Library
                 foreach (var j in Library.PlanetName.All7Planets)
                 {
                     //Finding Drishti Kendra or Aspect Angle
-                    var planetNirayanaLongitude = Calculate.PlanetNirayanaLongitude(time, j).TotalDegrees;
-                    var nirayanaLongitude = Calculate.PlanetNirayanaLongitude(time, i).TotalDegrees;
+                    var planetNirayanaLongitude = Calculate.PlanetNirayanaLongitude(j, time).TotalDegrees;
+                    var nirayanaLongitude = Calculate.PlanetNirayanaLongitude(i, time).TotalDegrees;
                     dk = planetNirayanaLongitude - nirayanaLongitude;
 
                     if (dk < 0) { dk += 360; }
@@ -4393,7 +4393,7 @@ namespace VedAstro.Library
 
 
             //calculate chesta kendra, also called Seeghra kendra
-            var planetLongitude = Calculate.PlanetNirayanaLongitude(time, planetName).TotalDegrees;
+            var planetLongitude = Calculate.PlanetNirayanaLongitude(planetName, time).TotalDegrees;
             //This is the Arc of retrogression.
             var planetAphelion = seegh[planetName]; //fixed most distant point from sun
             var planetMeanCircle = madhya[planetName]; //planet average distant point from sun (CIRCLE ORBIT)
@@ -5049,7 +5049,7 @@ namespace VedAstro.Library
 
 
             //get all planets that are conjunct with inputed planet
-            var conjunctPlanetList = Calculate.PlanetsInConjuction(time, inputedPlanet);
+            var conjunctPlanetList = Calculate.PlanetsInConjuction(inputedPlanet, time);
 
             //remove rahu & kethu if present, they are not included in Yuddha Bala calculations
             conjunctPlanetList.RemoveAll(pl => pl == Library.PlanetName.Rahu || pl == Library.PlanetName.Ketu);
@@ -5064,8 +5064,8 @@ namespace VedAstro.Library
 
 
                 //get distance between conjunct planet & inputed planet
-                var inputedPlanetLong = Calculate.PlanetNirayanaLongitude(time, inputedPlanet);
-                var checkingPlanetLong = Calculate.PlanetNirayanaLongitude(time, checkingPlanet);
+                var inputedPlanetLong = Calculate.PlanetNirayanaLongitude(inputedPlanet, time);
+                var checkingPlanetLong = Calculate.PlanetNirayanaLongitude(checkingPlanet, time);
                 var distance = Calculate.DistanceBetweenPlanets(inputedPlanetLong, checkingPlanetLong);
 
 
@@ -5237,8 +5237,8 @@ namespace VedAstro.Library
 
                 var eps = EclipticObliquity(time);
 
-                var tlen = Calculate.PlanetSayanaLongitude(time, planetName);
-                var lat = Calculate.PlanetSayanaLatitude(time, planetName);
+                var tlen = Calculate.PlanetSayanaLongitude(planetName, time);
+                var lat = Calculate.PlanetSayanaLatitude(planetName, time);
 
                 //if kranti (declination), is a negative number, it means south, else north of equator
                 var kranti = lat.TotalDegrees + eps * Math.Sin(DEG2RAD * tlen.TotalDegrees);
@@ -5537,7 +5537,7 @@ namespace VedAstro.Library
         public static Shashtiamsa PlanetOchchaBala(PlanetName planetName, Time time)
         {
             //1.0 Get Planet longitude
-            var planetLongitude = Calculate.PlanetNirayanaLongitude(time, planetName);
+            var planetLongitude = Calculate.PlanetNirayanaLongitude(planetName, time);
 
             //2.0 Get planet debilitation point
             var planetDebilitationPoint = Calculate.PlanetDebilitationPoint(planetName);
@@ -5584,8 +5584,8 @@ namespace VedAstro.Library
             //get moon phase
             var moonPhase = Calculate.LunarDay(time).GetMoonPhase();
 
-            var sunLongitude = Calculate.PlanetNirayanaLongitude(time, Library.PlanetName.Sun);
-            var moonLongitude = Calculate.PlanetNirayanaLongitude(time, Library.PlanetName.Moon);
+            var sunLongitude = Calculate.PlanetNirayanaLongitude(Library.PlanetName.Sun, time);
+            var moonLongitude = Calculate.PlanetNirayanaLongitude(Library.PlanetName.Moon, time);
 
             //var differenceBetweenMoonSun = moonLongitude.GetDifference(sunLongitude);
             var differenceBetweenMoonSun = Calculate.DistanceBetweenPlanets(moonLongitude, sunLongitude);
@@ -5728,7 +5728,7 @@ namespace VedAstro.Library
 
 
             //get planet longitude
-            var planetLongitude = Calculate.PlanetNirayanaLongitude(time, planetName);
+            var planetLongitude = Calculate.PlanetNirayanaLongitude(planetName, time);
 
             //
             Angle powerlessPointLongitude = null;
@@ -5942,7 +5942,7 @@ namespace VedAstro.Library
                         {
                             //house is considered as a Drusya Graha (aspected body)
                             var houseMid = Calculate.House(houseNo, time1).GetMiddleLongitude();
-                            var plantLong = Calculate.PlanetNirayanaLongitude(time1, planet);
+                            var plantLong = Calculate.PlanetNirayanaLongitude(planet, time1);
 
                             //Subtract the longitude of the Drishti (aspecting)
                             // planet from that of the Drusya (aspected) Bhava
