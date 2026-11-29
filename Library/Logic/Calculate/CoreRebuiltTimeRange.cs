@@ -5,7 +5,6 @@ namespace VedAstro.Library
 {
     public static partial class Calculate
     {
-    {
 
         /// <summary>
         /// supports dynamic 3 types of preset
