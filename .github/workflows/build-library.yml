@@ -27,9 +27,19 @@ jobs:
           grep -E 'error CS' build.log | sed -E 's#^.*/Library/##; s# \[.*##' | sort -u > errors.txt || true
           echo "UNIQUE ERRORS: $(wc -l < errors.txt)"
           head -c 60000 errors.txt
+      - name: Run LibraryTests
+        run: |
+          dotnet test LibraryTests/LibraryTests.csproj -nologo --logger "console;verbosity=normal" 2>&1 | tee test.log || true
+          echo "===== TEST SUMMARY ====="
+          grep -E "^\s*(Passed|Failed|Skipped)!|Total tests|Passed:|Failed:" test.log | tail -5 || true
+          echo "===== FAILED TESTS ====="
+          grep -E "^\s+Failed [A-Za-z]" test.log | sed -E 's/^\s+//' | sort -u | head -200 || true
+          echo "===== TEST BUILD ERRORS ====="
+          grep -E "error CS" test.log | grep -v "/Library/" | sed -E 's#^.*/LibraryTests/##; s# \[.*##' | sort -u | head -60 || true
       - uses: actions/upload-artifact@v4
         with:
           name: build-log
           path: |
             build.log
             errors.txt
+            test.log
