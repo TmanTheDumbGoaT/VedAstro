@@ -20,11 +20,116 @@ namespace VedAstro.Library
     {
 
 
+
         /// <summary>
-        /// Defaults to RAMAN, but can be set before calling any funcs,
-        /// NOTE: remember not to change mid instance, because "GetAyanamsa" & others are cached per instance
+        /// Given a person will give yoni kuta animal with sex
         /// </summary>
-        public static int YearOfCoincidence { get; set; } = (int)Library.Ayanamsa.Raman;
+        public static string YoniKutaAnimal(Person person)
+        {
+            var finalPrediction = "";
+
+            var birthConst = Calculate.MoonConstellation(person.BirthTime);
+            var animal = Calculate.YoniKutaAnimal(birthConst.GetConstellationName());
+
+            finalPrediction += animal.ToString();
+
+            return finalPrediction;
+        }
+
+
+        /// <summary>
+        /// Given a constellation will give animal with sex, used for yoni kuta calculations
+        /// and body appearance prediction
+        /// </summary>
+        public static ConstellationAnimal YoniKutaAnimal(ConstellationName sign)
+        {
+            switch (sign)
+            {
+                //Horse
+                case ConstellationName.Aswini:
+                    return new ConstellationAnimal("Male", AnimalName.Horse);
+                case ConstellationName.Satabhisha:
+                    return new ConstellationAnimal("Female", AnimalName.Horse);
+
+                //Elephant
+                case ConstellationName.Bharani:
+                    return new ConstellationAnimal("Male", AnimalName.Elephant);
+                case ConstellationName.Revathi:
+                    return new ConstellationAnimal("Female", AnimalName.Elephant);
+
+                //Sheep
+                case ConstellationName.Pushyami:
+                    return new ConstellationAnimal("Male", AnimalName.Sheep);
+                case ConstellationName.Krithika:
+                    return new ConstellationAnimal("Female", AnimalName.Sheep);
+
+                //Serpent
+                case ConstellationName.Rohini:
+                    return new ConstellationAnimal("Male", AnimalName.Serpent);
+                case ConstellationName.Mrigasira:
+                    return new ConstellationAnimal("Female", AnimalName.Serpent);
+
+                //Dog
+                case ConstellationName.Moola:
+                    return new ConstellationAnimal("Male", AnimalName.Dog);
+                case ConstellationName.Aridra:
+                    return new ConstellationAnimal("Female", AnimalName.Dog);
+
+                //Cat
+                case ConstellationName.Aslesha:
+                    return new ConstellationAnimal("Male", AnimalName.Cat);
+                case ConstellationName.Punarvasu:
+                    return new ConstellationAnimal("Female", AnimalName.Cat);
+
+                //Rat
+                case ConstellationName.Makha:
+                    return new ConstellationAnimal("Male", AnimalName.Rat);
+                case ConstellationName.Pubba:
+                    return new ConstellationAnimal("Female", AnimalName.Rat);
+
+                //Cow
+                case ConstellationName.Uttara:
+                    return new ConstellationAnimal("Male", AnimalName.Cow);
+                case ConstellationName.Uttarabhadra:
+                    return new ConstellationAnimal("Female", AnimalName.Cow);
+
+                //Buffalo
+                case ConstellationName.Swathi:
+                    return new ConstellationAnimal("Male", AnimalName.Buffalo);
+                case ConstellationName.Hasta:
+                    return new ConstellationAnimal("Female", AnimalName.Buffalo);
+
+                //Tiger
+                case ConstellationName.Vishhaka:
+                    return new ConstellationAnimal("Male", AnimalName.Tiger);
+                case ConstellationName.Chitta:
+                    return new ConstellationAnimal("Female", AnimalName.Tiger);
+
+                //Hare
+                case ConstellationName.Jyesta:
+                    return new ConstellationAnimal("Male", AnimalName.Hare);
+                case ConstellationName.Anuradha:
+                    return new ConstellationAnimal("Female", AnimalName.Hare);
+
+                //Monkey
+                case ConstellationName.Poorvashada:
+                    return new ConstellationAnimal("Male", AnimalName.Monkey);
+                case ConstellationName.Sravana:
+                    return new ConstellationAnimal("Female", AnimalName.Monkey);
+                
+                //
+                case ConstellationName.Poorvabhadra:
+                    return new ConstellationAnimal("Male", AnimalName.Lion);
+                case ConstellationName.Dhanishta:
+                    return new ConstellationAnimal("Female", AnimalName.Lion);
+
+                //Mongoose
+                case ConstellationName.Uttarashada:
+                    return new ConstellationAnimal("Male", AnimalName.Mongoose);
+
+                default: throw new Exception("Yoni Kuta Animal Not Found!");
+            }
+        }
 
 
         //NORMAL FUNCTIONS
@@ -97,7 +202,7 @@ namespace VedAstro.Library
 
 
                 //3 - Hindu Nirayana Long = Sayana Long — Ayanamsa.
-                Angle birthAyanamsa = Ayanamsa(time);
+                Angle birthAyanamsa = AyanamsaDegree(time);
 
                 //if below ayanamsa add 360 before minus
                 returnValue = longitude.TotalDegrees < birthAyanamsa.TotalDegrees
@@ -393,11 +498,11 @@ namespace VedAstro.Library
                 case ZodiacName.Sagittarius:
                     firstNavamsa = ZodiacName.Aries;
                     break;
-                //Taurus, Capricornus, Virgo - from Capricornus.
+                //Taurus, Capricorn, Virgo - from Capricorn.
                 case ZodiacName.Taurus:
-                case ZodiacName.Capricornus:
+                case ZodiacName.Capricorn:
                 case ZodiacName.Virgo:
-                    firstNavamsa = ZodiacName.Capricornus;
+                    firstNavamsa = ZodiacName.Capricorn;
                     break;
                 //Gemini, Libra, Aquarius - from Libra.
                 case ZodiacName.Gemini:
@@ -514,7 +619,7 @@ namespace VedAstro.Library
                 if (thrimsamsaNumber >= 6 && thrimsamsaNumber <= 10)
                 {
                     //Capricorn and Aquarius by Saturn.
-                    return ZodiacName.Capricornus;
+                    return ZodiacName.Capricorn;
 
                 }
                 //11,12,13,14,15,16,17,18 - jupiter
@@ -565,7 +670,7 @@ namespace VedAstro.Library
                 if (thrimsamsaNumber >= 21 && thrimsamsaNumber <= 25)
                 {
                     //Capricorn and Aquarius by Saturn.
-                    return ZodiacName.Capricornus;
+                    return ZodiacName.Capricorn;
 
                 }
                 //26,27,28,29,30 - Mars
@@ -762,18 +867,6 @@ namespace VedAstro.Library
 
 
         /// <summary>
-        /// Convert Local Mean Time (LMT) to Standard Time (STD)
-        /// </summary>
-        public static DateTimeOffset LmtToStd(DateTimeOffset lmtDateTime, TimeSpan stdOffset)
-        {
-            //set lmt to offset
-            //var tempTime = new DateTimeOffset(lmtDateTime);
-
-            return lmtDateTime.ToOffset(stdOffset);
-        }
-
-
-        /// <summary>
         /// Gets hora zodiac sign of a planet
         /// </summary>
         public static ZodiacName PlanetHoraSign(PlanetName planetName, Time time)
@@ -878,65 +971,65 @@ namespace VedAstro.Library
             switch (constellation)
             {
                 case ConstellationName.Aswini:
-                    return Library.LunarMonth.Aswijam;
+                    return Library.LunarMonth.Aaswayuja;
                     break;
                 case ConstellationName.Bharani:
                     break;
                 case ConstellationName.Krithika:
-                    return Library.LunarMonth.Karthikam;
+                    return Library.LunarMonth.Kaarteeka;
                     break;
                 case ConstellationName.Rohini:
                     break;
                 case ConstellationName.Mrigasira:
                 case ConstellationName.Aridra:
-                    return Library.LunarMonth.Margasiram;
+                    return Library.LunarMonth.Maargasira;
                     break;
                 case ConstellationName.Punarvasu:
                     break;
                 case ConstellationName.Pushyami:
-                    return Library.LunarMonth.Pooshiam;
+                    return Library.LunarMonth.Pushya;
                     break;
                 case ConstellationName.Aslesha:
                     break;
                 case ConstellationName.Makha:
-                    return Library.LunarMonth.Magham;
+                    return Library.LunarMonth.Maagha;
                     break;
                 case ConstellationName.Pubba:
-                    return Library.LunarMonth.Phalgunam;
+                    return Library.LunarMonth.Phaalguna;
                     break;
                 case ConstellationName.Uttara:
                     break;
                 case ConstellationName.Hasta:
                     break;
                 case ConstellationName.Chitta:
-                    return Library.LunarMonth.Chitram;
+                    return Library.LunarMonth.Chaitra;
                     break;
                 case ConstellationName.Swathi:
                     break;
                 case ConstellationName.Vishhaka:
-                    return Library.LunarMonth.Visakham;
+                    return Library.LunarMonth.Vaisaakha;
                     break;
                 case ConstellationName.Anuradha:
                     break;
                 case ConstellationName.Jyesta:
-                    return Library.LunarMonth.Jaistam;
+                    return Library.LunarMonth.Jyeshtha;
                     break;
                 case ConstellationName.Moola:
                     break;
                 case ConstellationName.Poorvashada:
-                    return Library.LunarMonth.Ashadam;
+                    return Library.LunarMonth.Aashaadha;
                     break;
                 case ConstellationName.Uttarashada:
                     break;
                 case ConstellationName.Sravana:
-                    return Library.LunarMonth.Sravanam;
+                    return Library.LunarMonth.Sraavana;
                     break;
                 case ConstellationName.Dhanishta:
                     break;
                 case ConstellationName.Satabhisha:
                     break;
                 case ConstellationName.Poorvabhadra:
-                    return Library.LunarMonth.Bhadrapadam;
+                    return Library.LunarMonth.Bhaadrapada;
                 case ConstellationName.Uttarabhadra:
                     break;
                 case ConstellationName.Revathi:
@@ -948,40 +1041,40 @@ namespace VedAstro.Library
             //switch (constellation)
             //{
             //    case ConstellationName.Aswini:
-            //        return LunarMonth.Aswijam;
+            //        return LunarMonth.Aaswayuja;
             //        break;
             //    case ConstellationName.Krithika:
-            //        return LunarMonth.Karthikam;
+            //        return LunarMonth.Kaarteeka;
             //        break;
             //    case ConstellationName.Mrigasira:
-            //        return LunarMonth.Margasiram;
+            //        return LunarMonth.Maargasira;
             //        break;
             //    case ConstellationName.Pushyami:
-            //        return LunarMonth.Pooshiam;
+            //        return LunarMonth.Pushya;
             //        break;
             //    case ConstellationName.Makha:
-            //        return LunarMonth.Magham;
+            //        return LunarMonth.Maagha;
             //        break;
             //    case ConstellationName.Pubba:
-            //        return LunarMonth.Phalgunam;
+            //        return LunarMonth.Phaalguna;
             //        break;
             //    case ConstellationName.Chitta:
-            //        return LunarMonth.Chitram;
+            //        return LunarMonth.Chaitra;
             //        break;
             //    case ConstellationName.Vishhaka:
-            //        return LunarMonth.Visakham;
+            //        return LunarMonth.Vaisaakha;
             //        break;
             //    case ConstellationName.Jyesta:
-            //        return LunarMonth.Jaistam;
+            //        return LunarMonth.Jyeshtha;
             //        break;
             //    case ConstellationName.Poorvashada:
-            //        return LunarMonth.Ashadam;
+            //        return LunarMonth.Aashaadha;
             //        break;
             //    case ConstellationName.Sravana:
-            //        return LunarMonth.Sravanam;
+            //        return LunarMonth.Sraavana;
             //        break;
             //    case ConstellationName.Poorvabhadra:
-            //        return LunarMonth.Bhadrapadam;
+            //        return LunarMonth.Bhaadrapada;
             //        break;
             //    default:
             //        fullMoonTime = fullMoonTime.AddHours(1);
@@ -1055,45 +1148,6 @@ namespace VedAstro.Library
         }
 
 
-
-        //NOTE : These are functions that don't call other functions from this class
-        //       Only functions that don't call other cached functions are allowed to be cached
-        //       otherwise, it's erroneous in parallel
-
-
-        /// <summary>
-        /// The distance between the Hindu First Point and the Vernal Equinox, measured at an epoch, is known as the Ayanamsa
-        /// in Varahamihira's time, the summer solistice coincided with the first degree of Cancer,
-        /// and the winter solistice with the first degree of Capricorn, whereas at one time the summer solistice coincided with the
-        /// middle of the Aslesha
-        /// </summary>
-        public static Angle Ayanamsa(Time time)
-        {
-
-            //CACHE MECHANISM
-            return CacheManager.GetCache(new CacheKey(nameof(Ayanamsa), time, Calculate.YearOfCoincidence), _getAyanamsa);
-
-
-            //UNDERLYING FUNCTION
-            Angle _getAyanamsa()
-            {
-                int year = LmtToUtc(time).Year;
-
-                //it has been observed and proved mathematically, that each year at the time when the Sun reaches his
-                //equinoctial point of Aries 0° when throughout the earth, the day and night are equal in length,
-                //the position of the earth in reference to some fixed star is nearly 50.333 of space farther west
-                //than the earth was at the same equinoctial moment of the previous year.
-                const double precessionRate = 50.3333333333;
-
-                var ayanamsaSecondsRaw = (year - Calculate.YearOfCoincidence) * precessionRate;
-                var returnValue = new Angle(seconds: (long)(Math.Round(ayanamsaSecondsRaw)));
-
-                return returnValue;
-            }
-
-        }
-
-
         /// <summary>
         /// Get fixed longitude used in western systems, connects SwissEph Library with VedAstro
         /// NOTE This method connects SwissEph Library with VedAstro Library
@@ -1128,13 +1182,13 @@ namespace VedAstro.Library
                 int ret_flag = ephemeris.swe_calc(jul_day_ET, swissPlanet, iflag, results, ref err_msg);
 
                 //data in results at index 0 is longitude
-                var planetSayanaLongitude = new Angle(degrees: results[0]);
+                var planetSayanaLongitude = Angle.FromDegrees(results[0]);
 
                 //if ketu add 180 to rahu
                 if (planetName == Ketu)
                 {
                     var x = planetSayanaLongitude + Angle.Degrees180;
-                    planetSayanaLongitude = x.Expunge360();
+                    planetSayanaLongitude = x.Normalize360();
                 }
 
                 return planetSayanaLongitude;
@@ -1213,7 +1267,7 @@ namespace VedAstro.Library
                 int ret_flag = ephemeris.swe_calc(jul_day_ET, planet, iflag, results, ref err_msg);
 
                 //data in results at index 1 is latitude
-                return new Angle(degrees: results[1]);
+                return Angle.FromDegrees(results[1]);
 
             }
 
@@ -1719,7 +1773,7 @@ namespace VedAstro.Library
                         return Library.PlanetName.Jupiter;
 
                     //Capricorn and Aquarius by Saturn.
-                    case ZodiacName.Capricornus:
+                    case ZodiacName.Capricorn:
                     case ZodiacName.Aquarius:
                         return Library.PlanetName.Saturn;
                     default:
@@ -1844,7 +1898,7 @@ namespace VedAstro.Library
                 // Mars 28th of Capricorn ;
                 else if (planetName == Library.PlanetName.Mars)
                 {
-                    return new ZodiacSign(ZodiacName.Capricornus, Angle.FromDegrees(28));
+                    return new ZodiacSign(ZodiacName.Capricorn, Angle.FromDegrees(28));
                 }
 
                 // Mercury 15th of Virgo;
@@ -1978,7 +2032,7 @@ namespace VedAstro.Library
                 // Jupiter 5th of Capricorn;
                 else if (planetName == Library.PlanetName.Jupiter)
                 {
-                    return new ZodiacSign(ZodiacName.Capricornus, Angle.FromDegrees(5));
+                    return new ZodiacSign(ZodiacName.Capricorn, Angle.FromDegrees(5));
                 }
 
                 // Venus 27th of Virgo and
@@ -2029,7 +2083,7 @@ namespace VedAstro.Library
             bool _isEvenSign()
             {
                 if (planetSignName == ZodiacName.Taurus || planetSignName == ZodiacName.Cancer || planetSignName == ZodiacName.Virgo ||
-                    planetSignName == ZodiacName.Scorpio || planetSignName == ZodiacName.Capricornus || planetSignName == ZodiacName.Pisces)
+                    planetSignName == ZodiacName.Scorpio || planetSignName == ZodiacName.Capricorn || planetSignName == ZodiacName.Pisces)
                 {
                     return true;
                 }
@@ -2100,7 +2154,7 @@ namespace VedAstro.Library
                 case ZodiacName.Aries:
                 case ZodiacName.Cancer:
                 case ZodiacName.Libra:
-                case ZodiacName.Capricornus:
+                case ZodiacName.Capricorn:
                     return true;
                 default:
                     return false;
@@ -2794,7 +2848,7 @@ namespace VedAstro.Library
             }
 
             //Bhinnashtakavarga chart in array form
-            var mainPlanetBhinaAstaChart = ZodiacNameExtensions.GetDictionary(0);
+            var mainPlanetBhinaAstaChart = ZodiacNameExtensions.AllZodiacSignsDictionary(0);
             foreach (var minorPlanet in minorPlanetList)
             {
                 //parse minor planet type, if ascendant get sign of 1st house
@@ -4049,6 +4103,52 @@ namespace VedAstro.Library
             //if above 450 then good
             var isBenefic = strength > threshold;
             return isBenefic;
+        }
+
+
+        /// <summary>
+        /// Returns an array of all houses sorted by strength,
+        /// 0 index being strongest to 11 index being weakest
+        /// </summary>
+        public static HouseName[] GetAllHousesOrderedByStrength(Time time)
+        {
+
+            //CACHE MECHANISM
+            return CacheManager.GetCache(new CacheKey("GetAllHousesOrderedByStrength", time), _getAllHousesOrderedByStrength);
+
+
+            //UNDERLYING FUNCTION
+            HouseName[] _getAllHousesOrderedByStrength()
+            {
+                var houseStrengthList = new Dictionary<double, HouseName>();
+
+                //create a list with planet names & its strength (unsorted)
+                foreach (var house in Library.House.AllHouses)
+                {
+                    //get house strength
+                    var strength = HouseStrength(house, time).ToRupa();
+
+                    //place in list with house number
+                    houseStrengthList[strength] = house;
+
+                }
+
+
+                //sort that list from strongest house to weakest house
+                var keysSorted = houseStrengthList.Keys.ToList();
+                keysSorted.Sort();
+
+                var sortedArray = new HouseName[12];
+                var count = 11;
+                foreach (var key in keysSorted)
+                {
+                    sortedArray[count] = houseStrengthList[key];
+                    count--;
+                }
+
+                return sortedArray;
+            }
+
         }
 
 
