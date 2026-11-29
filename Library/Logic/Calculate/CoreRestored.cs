@@ -1055,9 +1055,7 @@ namespace VedAstro.Library
         }
 
 
-        #endregion
 
-        #region CACHED FUNCTIONS
         //NOTE : These are functions that don't call other functions from this class
         //       Only functions that don't call other cached functions are allowed to be cached
         //       otherwise, it's erroneous in parallel
@@ -1372,11 +1370,9 @@ namespace VedAstro.Library
         }
 
 
-        #region Longitude Converters
 
 
 
-        #endregion
 
         /// <summary>
         /// Get Day Of Week
@@ -2018,7 +2014,6 @@ namespace VedAstro.Library
 
 
 
-        #region SIGN GROUP CALULATORS
 
         /// <summary>
         /// Returns true if zodiac sign is an Even sign,  Yugma Rasis
@@ -2134,7 +2129,6 @@ namespace VedAstro.Library
 
 
 
-        #endregion
 
         /// <summary>
         /// Gets a planets permenant relationship.
@@ -2447,9 +2441,7 @@ namespace VedAstro.Library
         }
 
 
-        #endregion
 
-        #region GOCHARA CALCULATIONS
 
         /// <summary>
         /// Gets the Gochara House number which is the count from birth Moon sign (janma rasi)
@@ -2833,7 +2825,6 @@ namespace VedAstro.Library
         public static int[] GetPlanetBeneficHouseAshtakvarga(string mainPlanet, string minorPlanet)
         {
             //load the data from ashtakvarga table (Ashtakvarga System pg.9)
-            #region LOAD DATA
 
             var dictionary = new Dictionary<(string, string), int[]>();
 
@@ -3023,7 +3014,6 @@ namespace VedAstro.Library
             //and in 5, 6, 11 and 12 from Jupiter
             dictionary.Add(("saturn", "jupiter"), new[] { 5, 6, 11, 12 });
 
-            #endregion
 
             //make data small caps for sure check
             mainPlanet = mainPlanet.ToLower();
@@ -3036,9 +3026,7 @@ namespace VedAstro.Library
 
 
 
-        #endregion
 
-        #region DASA CALCUATIONS
 
         /// <summary>
         /// Gets the relationship between a mojor period planet and minor period planet based solely on relationship between
@@ -3630,9 +3618,7 @@ namespace VedAstro.Library
 
 
 
-        #endregion
 
-        #region PLANET BENEFIC & MALEFIC CALCULATION
 
         /// <summary>
         /// Whenever an affiiction by way of a malefic occupying
@@ -4009,9 +3995,7 @@ namespace VedAstro.Library
         }
 
 
-        #endregion
 
-        #region PLANET AND HOUSE STRENGHT CALCULATORS
 
         /// <summary>
         /// Returns an array of all planets sorted by strenght,
