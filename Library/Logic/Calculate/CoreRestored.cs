@@ -187,7 +187,7 @@ namespace VedAstro.Library
         public static Angle PlanetNirayanaLongitude(PlanetName planetName, Time time)
         {
             //CACHE MECHANISM
-            return CacheManager.GetCache(new CacheKey(nameof(PlanetNirayanaLongitude), time, planetName, YearOfCoincidence), _getPlanetNirayanaLongitude);
+            return CacheManager.GetCache(new CacheKey(nameof(PlanetNirayanaLongitude), time, planetName, Ayanamsa), _getPlanetNirayanaLongitude);
 
 
             //UNDERLYING FUNCTION

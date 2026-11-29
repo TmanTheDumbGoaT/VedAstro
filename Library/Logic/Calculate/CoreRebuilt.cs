@@ -23,11 +23,33 @@ using SwissEphNet;
 namespace VedAstro.Library
 {
     /// <summary>
-    /// Birth-chart yoga calculators. The rule implementations were not part of the
-    /// public source; this empty class keeps EventManager's reflection lookups working.
+    /// Birth-chart yoga calculators. Only the two rules the match report needs are
+    /// included here (restored from the 2023 public HoroscopeCalculatorMethods.cs);
+    /// the rest of the ~490 yoga rules are not part of this build.
     /// </summary>
     public static partial class CalculateHoroscope
     {
+        [HoroscopeCalculator(HoroscopeName.MarsVenusIn7th)]
+        public static CalculatorResult MarsVenusIn7th(Time time)
+        {
+            //When Mars and Venus are in the 7th, the boy or girl concerned will have strong sex instincts
+            //and such an individual should be mated to one who has similar instincts
+            var marsIn7th = Calculate.IsPlanetInHouse(PlanetName.Mars, HouseName.House7, time);
+            var venusIn7th = Calculate.IsPlanetInHouse(PlanetName.Venus, HouseName.House7, time);
+            var occuring = marsIn7th && venusIn7th;
+            return CalculatorResult.New(occuring, new[] { HouseName.House7 }, new[] { PlanetName.Mars, PlanetName.Venus }, time);
+        }
+
+        [HoroscopeCalculator(HoroscopeName.MercuryOrJupiterIn7th)]
+        public static CalculatorResult MercuryOrJupiterIn7th(Time time)
+        {
+            // Mercury or Jupiter in the 7th, makes one under-sexed.
+            // And such an individual should not be mated to a person with strong sex instincts.
+            var mercuryIn7th = Calculate.IsPlanetInHouse(PlanetName.Mercury, HouseName.House7, time);
+            var jupiterIn7th = Calculate.IsPlanetInHouse(PlanetName.Jupiter, HouseName.House7, time);
+            var occuring = mercuryIn7th || jupiterIn7th;
+            return new() { Occuring = occuring };
+        }
     }
 
     public static partial class Calculate
@@ -411,7 +433,7 @@ namespace VedAstro.Library
             var returnVal = new Bhinnashtakavarga();
             foreach (var planet in PlanetName.All7Planets)
             {
-                returnVal[planet] = BhinnashtakavargaChartForPlanet(planet, birthTime);
+                returnVal[planet] = Ashtakavarga.BhinnashtakavargaChartForPlanet(planet, birthTime);
             }
             return returnVal;
         }
