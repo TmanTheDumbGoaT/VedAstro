@@ -2447,7 +2447,7 @@ namespace VedAstro.Library
         /// Gets the Gochara House number which is the count from birth Moon sign (janma rasi)
         /// to the sign the planet is at the current time. Gochara == Transits
         /// </summary>
-        public static int GocharaHouse(Time currentTime, PlanetName planet, Time birthTime)
+        public static int GocharaHouse(Time birthTime, Time currentTime, PlanetName planet)
         {
             //get moon sign at birth (janma rasi)
             var janmaSign = Calculate.MoonSignName(birthTime);
@@ -2474,7 +2474,7 @@ namespace VedAstro.Library
             if (vedhanka == 0) { return false; }
 
             //get all the planets transiting (gochara) in this obstruction point/house (vedhanka)
-            var planetList = PlanetsInGocharaHouse(currentTime, gocharaHouse, birthTime);
+            var planetList = PlanetsInGocharaHouse(birthTime, currentTime, gocharaHouse);
 
             //remove the exception planets
             //No Vedha occurs between the Sun and Saturn, and the Moon and Mercury.
@@ -2501,16 +2501,16 @@ namespace VedAstro.Library
         /// Note : Gochara House number is the count from birth Moon sign (janma rasi)
         /// to the sign the planet is at the current time. Gochara == Transits
         /// </summary>
-        public static List<PlanetName> PlanetsInGocharaHouse(Time currentTime, int gocharaHouse, Time birthTime)
+        public static List<PlanetName> PlanetsInGocharaHouse(Time birthTime, Time currentTime, int gocharaHouse)
         {
             //get the gochara house for every planet at current time
-            var gocharaSun = GocharaHouse(currentTime, Library.PlanetName.Sun, birthTime);
-            var gocharaMoon = GocharaHouse(currentTime, Library.PlanetName.Moon, birthTime);
-            var gocharaMars = GocharaHouse(currentTime, Library.PlanetName.Mars, birthTime);
-            var gocharaMercury = GocharaHouse(currentTime, Library.PlanetName.Mercury, birthTime);
-            var gocharaJupiter = GocharaHouse(currentTime, Library.PlanetName.Jupiter, birthTime);
-            var gocharaVenus = GocharaHouse(currentTime, Library.PlanetName.Venus, birthTime);
-            var gocharaSaturn = GocharaHouse(currentTime, Library.PlanetName.Saturn, birthTime);
+            var gocharaSun = GocharaHouse(birthTime, currentTime, Library.PlanetName.Sun);
+            var gocharaMoon = GocharaHouse(birthTime, currentTime, Library.PlanetName.Moon);
+            var gocharaMars = GocharaHouse(birthTime, currentTime, Library.PlanetName.Mars);
+            var gocharaMercury = GocharaHouse(birthTime, currentTime, Library.PlanetName.Mercury);
+            var gocharaJupiter = GocharaHouse(birthTime, currentTime, Library.PlanetName.Jupiter);
+            var gocharaVenus = GocharaHouse(birthTime, currentTime, Library.PlanetName.Venus);
+            var gocharaSaturn = GocharaHouse(birthTime, currentTime, Library.PlanetName.Saturn);
 
             //add every planet name to return list that matches input Gochara house number
             var planetList = new List<PlanetName>();
@@ -2699,10 +2699,10 @@ namespace VedAstro.Library
         /// Checks if a Gochara is occuring for a planet in a given house without any obstructions at a given time
         /// Note : Basically a wrapper method for Gochra event calculations
         /// </summary>
-        public static bool IsGocharaOccurring(Time time, PlanetName planet, int gocharaHouse, Time birthTime)
+        public static bool IsGocharaOccurring(Time birthTime, Time time, PlanetName planet, int gocharaHouse)
         {
             //check if planet is in the specified gochara house
-            var planetGocharaMatch = Calculate.GocharaHouse(time, planet, birthTime) == gocharaHouse;
+            var planetGocharaMatch = Calculate.GocharaHouse(birthTime, time, planet) == gocharaHouse;
 
             //check if there is any planet obstructing this transit prediction via Vedhasthana
             var obstructionNotFound = !Calculate.IsGocharaObstructed(planet, gocharaHouse, birthTime, time);
@@ -2718,10 +2718,10 @@ namespace VedAstro.Library
         /// SunTransit8Bindu
         /// Checks if a given planet's with given number of bindu is transiting now (Gochara)
         /// </summary>
-        public static bool IsPlanetGocharaBindu(Time nowTime, PlanetName planet, int bindu, Time birthTime)
+        public static bool IsPlanetGocharaBindu(Time birthTime, Time nowTime, PlanetName planet, int bindu)
         {
             //house the planet is transiting now
-            var gocharaHouse = Calculate.GocharaHouse(nowTime, planet, birthTime);
+            var gocharaHouse = Calculate.GocharaHouse(birthTime, nowTime, planet);
 
             //check if there is any planet obstructing this transit prediction via Vedhasthana
             var obstructionFound = Calculate.IsGocharaObstructed(planet, gocharaHouse, birthTime, nowTime);
