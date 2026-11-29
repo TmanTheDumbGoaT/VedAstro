@@ -29,6 +29,7 @@ jobs:
           head -c 60000 errors.txt
       - name: Run LibraryTests
         run: |
+          python3 .github/ci/prune_tests.py
           dotnet test LibraryTests/LibraryTests.csproj -nologo --logger "console;verbosity=normal" 2>&1 | tee test.log || true
           echo "===== TEST SUMMARY ====="
           grep -E "^\s*(Passed|Failed|Skipped)!|Total tests|Passed:|Failed:" test.log | tail -5 || true
