@@ -1226,7 +1226,7 @@ namespace VedAstro.Library
         /// Gets info about the constellation at a given longitude, ie. Constellation Name,
         /// Quarter, Degrees in constellation, etc.
         /// </summary>
-        public static PlanetConstellation ConstellationAtLongitude(Angle planetLongitude)
+        public static Constellation ConstellationAtLongitude(Angle planetLongitude)
         {
 
             //CACHE MECHANISM
@@ -1234,9 +1234,9 @@ namespace VedAstro.Library
 
 
             //UNDERLYING FUNCTION
-            PlanetConstellation _constellationAtLongitude()
+            Constellation _constellationAtLongitude()
             {
-                if (planetLongitude == null) { return Library.PlanetConstellation.Empty; }
+                if (planetLongitude == null) { return Library.Constellation.Empty; }
 
                 //if planet longitude is negative means, it before aries at 0, starts back at 360 pieces
                 if (planetLongitude.TotalDegrees < 0)
@@ -1271,7 +1271,7 @@ namespace VedAstro.Library
 
 
                 //put together all the info of this point in the constellation
-                var constellation = new PlanetConstellation(constellationNumber, quarter, degreesInConstellation);
+                var constellation = new Constellation(constellationNumber, quarter, degreesInConstellation);
 
                 //return constellation value
                 return constellation;
